@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyWorkPlan</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">📅</div>
+        <div>
+          <h1>MyWorkPlan</h1>
+          <p class="subtitle">Ottimizzazione viaggi, ferie, forfait trimestrali e costi mensili</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="year-month-nav">
+          <button id="prevMonthBtn" class="btn btn-icon" title="Mese precedente">◀</button>
+          <select id="monthSelect" aria-label="Seleziona mese"></select>
+          <select id="yearSelect" aria-label="Seleziona anno"></select>
+          <button id="nextMonthBtn" class="btn btn-icon" title="Mese successivo">▶</button>
+          <button id="todayBtn" class="btn btn-secondary">Oggi</button>
+        </div>
+
+        <div class="view-tabs" role="tablist">
+          <button class="tab-btn active" data-view="dual" role="tab">Calendario</button>
+          <button class="tab-btn" data-view="year" role="tab">Panoramica Anno</button>
+          <button class="tab-btn" data-view="costs" role="tab">Costi &amp; Consuntivo</button>
+          <button class="tab-btn" data-view="settings" role="tab">Impostazioni &amp; Festività</button>
+        </div>
+
+        <div class="auth-bar" id="authBar">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" data-lang-choice="it" class="is-active" title="Italiano">IT</button>
+            <button type="button" data-lang-choice="en" title="English">EN</button>
+          </div>
+          <button id="themeToggleBtn" class="btn btn-secondary" title="Tema chiaro/scuro">🌙</button>
+          <span id="authStatus" class="muted" style="margin:0;">Locale</span>
+          <button id="loginBtn" class="btn btn-primary">Accedi</button>
+          <button id="logoutBtn" class="btn btn-secondary" style="display:none;">Esci</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Day Type Palette (Quick Brush) -->
+    <section class="palette-bar" id="paletteBar">
+      <button id="brushToggleBtn" class="btn btn-secondary">🖌️ Pennello: OFF</button>
+      <div class="palette-chips" id="paletteChips"></div>
+      <button id="clearDayBtn" class="chip chip-clear" data-type="">🧹 Svuota</button>
+    </section>
+
+    <!-- KPI Summary Strip -->
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- View 1: Dual Month (Current + Next) -->
+      <section id="view-dual" class="view-panel active">
+        <div class="optimizer-banner" id="optimizerBanner"></div>
+        <div class="dual-grid">
+          <div class="month-card" id="currentMonthCard"></div>
+          <div class="month-card" id="nextMonthCard"></div>
+        </div>
+      </section>
+
+      <!-- View 2: Full Year Overview -->
+      <section id="view-year" class="view-panel">
+        <div class="year-quarters-summary" id="yearQuartersSummary"></div>
+        <div class="year-grid" id="yearGrid"></div>
+      </section>
+
+      <!-- View 3: Costs & Forecast -->
+      <section id="view-costs" class="view-panel">
+        <div class="costs-header" id="costsHeader"></div>
+        <div class="costs-table-wrap" id="costsTableWrap"></div>
+      </section>
+
+      <!-- View 4: Settings & Custom Holidays -->
+      <section id="view-settings" class="view-panel">
+        <div class="settings-grid">
+          <div class="card">
+            <h2 data-i18n="settingsParamsTitle">⚙️ Parametri Aziendali &amp; Costi</h2>
+            <form id="settingsForm" class="settings-form">
+              <label>
+                <span data-i18n="lblSwMode">Modalità limite Smart Working</span>
+                <select id="cfgSwMode">
+                  <option value="fixed_month" data-i18n="optSwFixed">Giorni fissi al mese</option>
+                  <option value="percent_month" data-i18n="optSwPercent">Percentuale (%) dei giorni lavorativi</option>
+                  <option value="per_week" data-i18n="optSwWeek">Giorni a settimana (media mensile)</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="lblMaxSw">Valore limite Smart Working (giorni o %)</span>
+                <input type="number" id="cfgMaxSw" min="0" max="100" required />
+              </label>
+              <label>
+                <span data-i18n="lblMaxFerie">Giorni Ferie disponibili all'anno</span>
+                <input type="number" id="cfgMaxFerie" min="0" max="60" required />
+              </label>
+              <label>
+                <span data-i18n="lblMaxForfait">Max giorni Recupero Forfait per trimestre</span>
+                <input type="number" id="cfgMaxForfait" min="0" max="15" required />
+              </label>
+              <label>
+                <span data-i18n="lblHighway">Costo Autostrada A/R per viaggio (€)</span>
+                <input type="number" id="cfgHighwayCost" min="0" step="0.5" required />
+              </label>
+              <label>
+                <span data-i18n="lblHotel">Costo Pernottamento per notte (€)</span>
+                <input type="number" id="cfgHotelCost" min="0" step="1" required />
+              </label>
+              <label>
+                <span data-i18n="lblNightMode">Modalità calcolo pernottamenti</span>
+                <select id="cfgNightMode">
+                  <option value="nights_between" data-i18n="optNightBetween">Notti tra primo e ultimo giorno in sede (N giorni - 1)</option>
+                  <option value="every_day" data-i18n="optNightEvery">Una notte per ogni giorno in sede (incluso arrivo sera prima)</option>
+                </select>
+              </label>
+              <label style="flex-direction:row;align-items:center;gap:8px;">
+                <input type="checkbox" id="cfgEnableCosts" />
+                <span data-i18n="lblEnableCosts">Abilita calcolo costi, viaggi A/R e pernottamenti</span>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" data-i18n="btnSaveSettings">Salva Impostazioni</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="settingsHolidaysTitle">🎉 Festività Nazionali &amp; Locali</h2>
+            <p class="muted" data-i18n="settingsHolidaysDesc">Le festività nazionali italiane sono calcolate automaticamente. Aggiungi qui eventuali festività locali (es. Santo Patrono della sede di lavoro).</p>
+            <form id="holidayForm" class="inline-form">
+              <input type="date" id="customHolidayDate" required />
+              <input type="text" id="customHolidayName" placeholder="Es. Santo Patrono" required />
+              <button type="submit" class="btn btn-primary" data-i18n="btnAdd">Aggiungi</button>
+            </form>
+            <ul id="customHolidaysList" class="holiday-list"></ul>
+            <hr />
+            <h3 data-i18n="settingsClosuresTitle">Chiusure Industriali / Giorni Segnalati (selezionabili)</h3>
+            <p class="muted" data-i18n="settingsClosuresDesc">Questi giorni vengono evidenziati nel calendario ma restano modificabili per inserire Ferie, Presenza o altro.</p>
+            <form id="closureForm" class="inline-form">
+              <input type="date" id="closureDate" required />
+              <input type="text" id="closureName" placeholder="Es. Chiusura Estiva" required />
+              <button type="submit" class="btn btn-primary" data-i18n="btnAdd">Aggiungi</button>
+            </form>
+            <ul id="closuresList" class="holiday-list"></ul>
+            <hr />
+            <h3><span data-i18n="settingsNatHolidays">Festività Nazionali</span> (<span id="holidaysYearLabel"></span>)</h3>
+            <ul id="nationalHolidaysList" class="holiday-list"></ul>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="settingsCustomTypesTitle">🎨 Tipi di Giornata Personalizzati</h2>
+            <p class="muted" data-i18n="settingsCustomTypesDesc">Crea nuove tipologie con colore e regola personalizzata (es. scala ferie, conta come presenza, ecc.).</p>
+            <form id="customTypeForm" class="settings-form" style="margin-bottom:12px;">
+              <input type="text" id="ctLabel" placeholder="Nome (es. Chiusura Industriale)" required />
+              <div style="display:flex;gap:8px;align-items:center;">
+                <label style="flex-direction:row;align-items:center;gap:6px;">
+                  <span data-i18n="lblColor">Colore</span>
+                  <input type="color" id="ctColor" value="#fde68a" />
+                </label>
+                <select id="ctRule" style="flex:1;">
+                  <option value="none" data-i18n="ruleNone">Nessuna regola speciale</option>
+                  <option value="ferie" data-i18n="ruleFerie">Consuma 1 giorno di Ferie</option>
+                  <option value="ferie_half" data-i18n="ruleFerieHalf">Consuma 0,5 giorni di Ferie</option>
+                  <option value="onsite" data-i18n="ruleOnsite">Conta come Presenza (viaggio A/R)</option>
+                  <option value="sw" data-i18n="ruleSw">Conta come Smart Working</option>
+                  <option value="forfait" data-i18n="ruleForfait">Conta come Recupero Forfait</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" data-i18n="btnAddType">Aggiungi Tipologia</button>
+            </form>
+            <ul id="customTypesList" class="holiday-list"></ul>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="settingsBackupTitle">💾 Backup &amp; Ripristino Dati</h2>
+            <p class="muted" data-i18n="settingsBackupDesc">I dati sono salvati automaticamente nel browser (LocalStorage). Puoi esportare o importare un file JSON di backup.</p>
+            <div class="backup-actions">
+              <button id="exportBtn" class="btn btn-secondary" data-i18n="btnExportJson">Esporta JSON</button>
+              <label class="btn btn-secondary file-label">
+                <span data-i18n="btnImportJson">Importa JSON</span>
+                <input type="file" id="importInput" accept="application/json" hidden />
+              </label>
+              <button id="resetDataBtn" class="btn btn-danger" data-i18n="btnResetData">Reset Dati</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      Another Unsuspectable Tool by <a href="https://unsuspectablestudio.firebaseapp.com/en/" target="_blank" rel="noopener noreferrer">UnsuspectableStudio</a>
+    </footer>
+  </div>
+
+  <!-- Day Selector / Details Modal -->
+  <div id="dayModal" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle">Giorno</h3>
+        <button id="modalCloseBtn" class="btn btn-icon" aria-label="Chiudi">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Accedi o Registrati</h3>
+        <button id="authModalCloseBtn" class="btn btn-icon" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="emailAuthForm" class="settings-form" style="margin-bottom:12px;">
+          <label>
+            <span>Email</span>
+            <input type="email" id="authEmail" required placeholder="nome@esempio.it" />
+          </label>
+          <label>
+            <span>Password (min. 6 caratteri)</span>
+            <input type="password" id="authPassword" required minlength="6" placeholder="••••••" />
+          </label>
+          <div style="display:flex;gap:8px;">
+            <button type="submit" id="emailSignInBtn" class="btn btn-primary" style="flex:1;">Accedi</button>
+            <button type="button" id="emailSignUpBtn" class="btn btn-secondary" style="flex:1;">Registrati</button>
+          </div>
+        </form>
+        <hr style="margin:12px 0;border:none;border-top:1px solid var(--border);" />
+        <button id="googleSignInBtn" class="btn btn-secondary" style="width:100%;">🔵 Continua con Google</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sticky Bottom Nav -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navigazione rapida mesi">
+    <button id="mobPrevBtn" class="btn btn-secondary">◀ Prec</button>
+    <button id="mobTodayBtn" class="btn btn-primary">Oggi</button>
+    <button id="mobNextBtn" class="btn btn-secondary">Succ ▶</button>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js" onerror="console.info('Running in local-only mode')"></script>
+  <script src="app.js?v=18"></script>
+</body>
+</html>

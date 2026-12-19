@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users/{userId}/planner
+// Document ID: state (or {docId} for additional planner documents)
+// Access: Strictly private to the authenticated owner (request.auth.uid == userId).
+// Fields:
+//   - Flexible planner state map (tasks, schedule, settings, updatedAt, etc.)
+//   - Bounded to prevent resource exhaustion (max 50 top-level keys).
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the resource
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate planner document structure and prevent resource exhaustion
+    function isValidPlannerDoc(data) {
+      return data is map && data.keys().size() <= 50;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId}/planner/{docId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidPlannerDoc(request.resource.data);
+      allow update: if isOwner(userId) && isValidPlannerDoc(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
