@@ -124,6 +124,9 @@
       btnExportJson: "Esporta JSON",
       btnImportJson: "Importa JSON",
       btnResetData: "Reset Dati",
+      settingsSupportTitle: "☕ Supporta il progetto",
+      settingsSupportDesc: "MyWorkPlan è gratuito: se ti è utile puoi offrirmi un caffè!",
+      btnSupportKofi: "☕ Supporta su Ko-fi",
       days: {
         SW: ["Smart Working", "SW"],
         PRESENZA: ["Presenza", "Presenza"],
@@ -222,6 +225,9 @@
       btnExportJson: "Export JSON",
       btnImportJson: "Import JSON",
       btnResetData: "Reset Data",
+      settingsSupportTitle: "☕ Support the project",
+      settingsSupportDesc: "MyWorkPlan is free: if you find it useful, you can buy me a coffee!",
+      btnSupportKofi: "☕ Support on Ko-fi",
       days: {
         SW: ["Smart Working", "WFH"],
         PRESENZA: ["On-Site", "On-Site"],
