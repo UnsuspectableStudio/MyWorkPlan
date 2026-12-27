@@ -712,8 +712,8 @@
       ? `⚠️ SW: ${stats.counts.SW}/${state.config.maxSwPerMonth} (Eccesso: +${Math.abs(swRemaining)})`
       : `SW: ${stats.counts.SW}/${state.config.maxSwPerMonth} (Residui: ${swRemaining})`;
 
-    const prevArrow = `<button class="btn btn-icon inline-month-nav" data-nav="prev">◀</button> `;
-    const nextArrow = ` <button class="btn btn-icon inline-month-nav" data-nav="next">▶</button>`;
+    const prevArrow = `<button class="btn btn-icon inline-month-nav" data-nav="prev" aria-label="Mese precedente">◀</button> `;
+    const nextArrow = ` <button class="btn btn-icon inline-month-nav" data-nav="next" aria-label="Mese successivo">▶</button>`;
 
     targetEl.innerHTML = `
       <div class="month-header">
@@ -830,6 +830,13 @@
       cell.addEventListener("contextmenu", e => {
         e.preventDefault();
         openDayDetails(iso);
+      });
+
+      cell.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          cell.click();
+        }
       });
 
       cell.addEventListener("click", () => {
@@ -1095,7 +1102,11 @@
 
   function switchView(viewId) {
     activeView = viewId;
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const isAct = b.dataset.view === viewId;
+      b.classList.toggle("active", isAct);
+      b.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
     document.querySelectorAll(".view-panel").forEach(p => p.classList.toggle("active", p.id === `view-${viewId}`));
     renderAll();
   }
@@ -1419,6 +1430,15 @@
       }
     });
   }
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      const dm = document.getElementById("dayModal");
+      const am = document.getElementById("authModal");
+      if (dm && !dm.hidden) dm.hidden = true;
+      if (am && !am.hidden) am.hidden = true;
+    }
+  });
 
   // Init
   renderAll();

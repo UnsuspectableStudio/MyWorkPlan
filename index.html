@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MyWorkPlan</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <div class="app-shell">
@@ -21,10 +21,10 @@
 
       <div class="controls-bar">
         <div class="year-month-nav">
-          <button id="prevMonthBtn" class="btn btn-icon" title="Mese precedente">◀</button>
+          <button id="prevMonthBtn" class="btn btn-icon" title="Mese precedente" aria-label="Mese precedente">◀</button>
           <select id="monthSelect" aria-label="Seleziona mese"></select>
           <select id="yearSelect" aria-label="Seleziona anno"></select>
-          <button id="nextMonthBtn" class="btn btn-icon" title="Mese successivo">▶</button>
+          <button id="nextMonthBtn" class="btn btn-icon" title="Mese successivo" aria-label="Mese successivo">▶</button>
           <button id="todayBtn" class="btn btn-secondary">Oggi</button>
         </div>
 
@@ -40,7 +40,7 @@
             <button type="button" data-lang-choice="it" class="is-active" title="Italiano">IT</button>
             <button type="button" data-lang-choice="en" title="English">EN</button>
           </div>
-          <button id="themeToggleBtn" class="btn btn-secondary" title="Tema chiaro/scuro">🌙</button>
+          <button id="themeToggleBtn" class="btn btn-secondary" title="Tema chiaro/scuro" aria-label="Cambia tema chiaro/scuro">🌙</button>
           <span id="authStatus" class="muted" style="margin:0;">Locale</span>
           <button id="loginBtn" class="btn btn-primary">Accedi</button>
           <button id="logoutBtn" class="btn btn-secondary" style="display:none;">Esci</button>
@@ -136,8 +136,8 @@
             <h2 data-i18n="settingsHolidaysTitle">🎉 Festività Nazionali &amp; Locali</h2>
             <p class="muted" data-i18n="settingsHolidaysDesc">Le festività nazionali italiane sono calcolate automaticamente. Aggiungi qui eventuali festività locali (es. Santo Patrono della sede di lavoro).</p>
             <form id="holidayForm" class="inline-form">
-              <input type="date" id="customHolidayDate" required />
-              <input type="text" id="customHolidayName" placeholder="Es. Santo Patrono" required />
+              <input type="date" id="customHolidayDate" aria-label="Data festività locale" required />
+              <input type="text" id="customHolidayName" aria-label="Nome festività locale" placeholder="Es. Santo Patrono" required />
               <button type="submit" class="btn btn-primary" data-i18n="btnAdd">Aggiungi</button>
             </form>
             <ul id="customHolidaysList" class="holiday-list"></ul>
@@ -145,8 +145,8 @@
             <h3 data-i18n="settingsClosuresTitle">Chiusure Industriali / Giorni Segnalati (selezionabili)</h3>
             <p class="muted" data-i18n="settingsClosuresDesc">Questi giorni vengono evidenziati nel calendario ma restano modificabili per inserire Ferie, Presenza o altro.</p>
             <form id="closureForm" class="inline-form">
-              <input type="date" id="closureDate" required />
-              <input type="text" id="closureName" placeholder="Es. Chiusura Estiva" required />
+              <input type="date" id="closureDate" aria-label="Data chiusura industriale" required />
+              <input type="text" id="closureName" aria-label="Nome chiusura industriale" placeholder="Es. Chiusura Estiva" required />
               <button type="submit" class="btn btn-primary" data-i18n="btnAdd">Aggiungi</button>
             </form>
             <ul id="closuresList" class="holiday-list"></ul>
@@ -159,13 +159,13 @@
             <h2 data-i18n="settingsCustomTypesTitle">🎨 Tipi di Giornata Personalizzati</h2>
             <p class="muted" data-i18n="settingsCustomTypesDesc">Crea nuove tipologie con colore e regola personalizzata (es. scala ferie, conta come presenza, ecc.).</p>
             <form id="customTypeForm" class="settings-form" style="margin-bottom:12px;">
-              <input type="text" id="ctLabel" placeholder="Nome (es. Chiusura Industriale)" required />
+              <input type="text" id="ctLabel" aria-label="Nome tipologia personalizzata" placeholder="Nome (es. Chiusura Industriale)" required />
               <div style="display:flex;gap:8px;align-items:center;">
                 <label style="flex-direction:row;align-items:center;gap:6px;">
                   <span data-i18n="lblColor">Colore</span>
                   <input type="color" id="ctColor" value="#fde68a" />
                 </label>
-                <select id="ctRule" style="flex:1;">
+                <select id="ctRule" aria-label="Regola tipologia personalizzata" style="flex:1;">
                   <option value="none" data-i18n="ruleNone">Nessuna regola speciale</option>
                   <option value="ferie" data-i18n="ruleFerie">Consuma 1 giorno di Ferie</option>
                   <option value="ferie_half" data-i18n="ruleFerieHalf">Consuma 0,5 giorni di Ferie</option>
@@ -256,6 +256,6 @@
   <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js" onerror="console.info('Running in local-only mode')"></script>
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
